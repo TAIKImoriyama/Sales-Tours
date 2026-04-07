@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReBest 商談支援システム v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --g:#1D9E75;--gl:#E1F5EE;--gd:#085041;--gm:#0F6E56;--g2:#9FE1CB;
+  --a:#EF9F27;--al:#FAEEDA;--ad:#854F0B;
+  --b:#378ADD;--bl:#E6F1FB;--bd:#0C447C;
+  --r:#E24B4A;--rl:#FCEBEB;--rd:#791F1F;
+  --p:#7F77DD;--pl:#EEEDFE;--pd:#3C3489;
+  --n50:#F9F8F5;--n100:#F0EFE9;--n200:#E2E0D8;--n300:#C8C6BC;
+  --n400:#9B9890;--n500:#76756E;--n600:#5F5E5A;--n800:#2E2D2A;--n900:#1A1A17;
+  --font:'Noto Sans JP',sans-serif;--mono:'DM Mono',monospace;
+  --rad:10px;--rads:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--n50);color:var(--n900);font-size:14px;line-height:1.7;min-height:100vh;}
+.app{max-width:880px;margin:0 auto;padding:0 0 5rem;}
+
+/* NAV */
+.nav{background:#fff;border-bottom:1px solid var(--n200);padding:0 1.25rem;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.nav-inner{display:flex;align-items:center;height:52px;gap:0;}
+.nav-brand{display:flex;align-items:center;gap:8px;margin-right:20px;flex-shrink:0;}
+.logo{background:var(--g);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;}
+.brand-name{font-size:13px;font-weight:700;}
+.nav-steps{display:flex;flex:1;overflow-x:auto;}
+.ns{display:flex;align-items:center;gap:5px;padding:0 12px;height:52px;font-size:12px;font-weight:500;color:var(--n400);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;font-family:var(--font);white-space:nowrap;margin-bottom:-1px;transition:color .15s;}
+.ns:hover:not(.active){color:var(--n600);}
+.ns.active{color:var(--g);border-bottom-color:var(--g);}
+.ns.done{color:var(--g);}
+.ns .sn{width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.ns.active .sn{background:var(--g);color:#fff;}
+.ns.done .sn{background:var(--gl);color:var(--gd);}
+.ns:not(.active):not(.done) .sn{background:var(--n100);color:var(--n400);}
+
+/* PAGE */
+.page{display:none;padding:1.25rem;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--n200);border-radius:var(--rad);overflow:hidden;margin-bottom:1rem;}
+.card-head{padding:11px 15px;background:var(--n50);border-bottom:1px solid var(--n200);display:flex;align-items:center;gap:8px;}
+.card-title{font-size:13px;font-weight:500;}
+.card-body{padding:15px;}
+
+/* BADGE */
+.badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;}
+.bg{background:var(--gl);color:var(--gd);}
+.ba{background:var(--al);color:var(--ad);}
+.bb{background:var(--bl);color:var(--bd);}
+.br{background:var(--rl);color:var(--rd);}
+.bp{background:var(--pl);color:var(--pd);}
+
+/* FORM */
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.field{flex:1;min-width:140px;}
+.field.full{flex:100%;}
+.field label{font-size:11px;color:var(--n400);display:block;margin-bottom:3px;}
+.field input,.field textarea,.field select{width:100%;padding:8px 11px;font-size:13px;font-family:var(--font);border:1px solid var(--n200);border-radius:var(--rads);background:#fff;color:var(--n900);outline:none;transition:border .15s;}
+.field input:focus,.field textarea:focus{border-color:var(--g);}
+.field textarea{resize:vertical;}
+
+/* BTN */
+.btn{padding:8px 18px;font-size:13px;font-weight:500;font-family:var(--font);border-radius:var(--rads);cursor:pointer;transition:all .15s;border:1px solid var(--n200);background:#fff;color:var(--n600);}
+.btn:hover{background:var(--n50);}
+.btn.g{background:var(--g);color:#fff;border-color:var(--g);}
+.btn.g:hover{background:var(--gd);}
+.btn.g:disabled{background:var(--n200);color:var(--n400);border-color:var(--n200);cursor:not-allowed;}
+.btn.b{background:var(--bl);color:var(--bd);border-color:var(--b);}
+.btn.b:hover{background:#cfe3f7;}
+.btn.a{background:var(--al);color:var(--ad);border-color:var(--a);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+
+/* PHASE BANNER */
+.phase{padding:9px 14px;border-radius:var(--rads);font-size:12px;font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:6px;}
+.phase.g{background:var(--gl);color:var(--gd);}
+.phase.a{background:var(--al);color:var(--ad);}
+.phase.b{background:var(--bl);color:var(--bd);}
+.phase.r{background:var(--rl);color:var(--rd);}
+
+/* AI BOXES */
+.aib{border-left:3px solid var(--g);background:var(--gl);padding:9px 13px;border-radius:0 var(--rads) var(--rads) 0;font-size:13px;color:var(--gd);line-height:1.8;margin-bottom:8px;}
+.aib.a{border-left-color:var(--a);background:var(--al);color:var(--ad);}
+.aib.b{border-left-color:var(--b);background:var(--bl);color:var(--bd);}
+.aib.r{border-left-color:var(--r);background:var(--rl);color:var(--rd);}
+.aib.p{border-left-color:var(--p);background:var(--pl);color:var(--pd);}
+
+/* LOADING */
+.lslist{display:flex;flex-direction:column;gap:5px;}
+.ls{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:var(--rads);font-size:12px;}
+.ls.pending{background:var(--n50);color:var(--n400);}
+.ls.running{background:var(--bl);color:var(--bd);}
+.ls.ok{background:var(--gl);color:var(--gd);}
+.ls.err{background:var(--rl);color:var(--rd);}
+.ls-ic{width:18px;flex-shrink:0;text-align:center;}
+.dots{display:inline-flex;gap:3px;}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:bop 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* KU GRID */
+.ku{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+@media(max-width:520px){.ku{grid-template-columns:1fr;}}
+.ku-card{border-radius:var(--rads);padding:10px 12px;font-size:12px;}
+.ku-card.k{background:var(--gl);border:1px solid var(--g2);}
+.ku-card.u{background:var(--rl);border:1px solid #F7C1C1;}
+.ku-head{font-size:11px;font-weight:700;margin-bottom:5px;}
+.ku-card.k .ku-head{color:var(--gd);}
+.ku-card.u .ku-head{color:var(--rd);}
+.ku-item{display:flex;gap:5px;line-height:1.5;margin-bottom:2px;font-size:11px;}
+.ku-card.k .ku-item{color:var(--gd);}
+.ku-card.u .ku-item{color:#793030;}
+
+/* QCARD */
+.qcard{background:#fff;border:1.5px solid var(--n200);border-radius:var(--rad);margin-bottom:8px;overflow:hidden;}
+.qcard.high{border-color:var(--r);}
+.qcard.mid{border-color:var(--a);}
+.qh{padding:9px 13px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.qcard.high .qh{background:#FFF5F5;}
+.qcard.mid .qh{background:var(--al);}
+.qq{font-size:13px;font-weight:500;flex:1;line-height:1.5;}
+.pp{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500;white-space:nowrap;}
+.pp.h{background:var(--rl);color:var(--rd);}
+.pp.m{background:var(--al);color:var(--ad);}
+.pp.l{background:var(--n100);color:var(--n600);}
+.qb{padding:7px 13px 10px;border-top:1px solid var(--n100);}
+.qwhy{font-size:11px;color:var(--n400);margin-bottom:5px;line-height:1.5;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;}
+.chip{padding:3px 10px;border:1px solid var(--n200);border-radius:99px;font-size:11px;cursor:pointer;background:#fff;color:var(--n600);transition:all .15s;}
+.chip:hover{border-color:var(--g);}
+.chip.sel{background:var(--gl);border-color:var(--g);color:var(--gd);font-weight:500;}
+.sbtnrow{display:flex;gap:4px;}
+.sbtn{width:36px;height:30px;border:1px solid var(--n200);border-radius:var(--rads);font-size:12px;cursor:pointer;background:#fff;color:var(--n600);font-family:var(--font);transition:all .15s;}
+.sbtn:hover{border-color:var(--g);}
+.sbtn.sel{border-color:var(--g);background:var(--g);color:#fff;font-weight:500;}
+
+/* TEXT OUTPUT */
+.tout{background:#fff;border:1px solid var(--n200);border-radius:var(--rad);overflow:hidden;margin-bottom:1rem;}
+.th2{padding:9px 13px;background:var(--n50);border-bottom:1px solid var(--n200);display:flex;justify-content:space-between;align-items:center;}
+.tt{font-size:12px;font-weight:500;}
+.bcopy{padding:4px 10px;font-size:11px;border:1px solid var(--n200);border-radius:var(--rads);background:#fff;cursor:pointer;font-family:var(--font);color:var(--n600);transition:all .15s;}
+.bcopy:hover{border-color:var(--g);color:var(--g);}
+.bcopy.cp{border-color:var(--g);background:var(--gl);color:var(--gd);}
+.tbody{padding:14px;font-size:12px;line-height:1.9;white-space:pre-wrap;font-family:var(--mono);background:#FAFAF8;max-height:380px;overflow-y:auto;}
+
+/* CHECKLIST */
+.cl{display:flex;flex-direction:column;}
+.ci{display:flex;gap:9px;padding:9px 12px;background:#fff;border:1px solid var(--n200);border-top:none;align-items:flex-start;}
+.cl .ci:first-child{border-top:1px solid var(--n200);border-radius:var(--rad) var(--rad) 0 0;}
+.cl .ci:last-child{border-radius:0 0 var(--rad) var(--rad);}
+.ci-chk{width:15px;height:15px;border-radius:3px;border:1px solid var(--n200);flex-shrink:0;margin-top:2px;cursor:pointer;appearance:none;background:#fff;transition:all .15s;}
+.ci-chk:checked{background:var(--g);border-color:var(--g);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 10 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l3 3 5-6' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-size:8px;background-repeat:no-repeat;background-position:center;}
+.ci-b{flex:1;}
+.ci-l{font-size:12px;color:var(--n900);}
+.ci-h{font-size:11px;color:var(--n400);margin-top:1px;}
+.ci-ai{font-size:11px;color:var(--gd);background:var(--gl);border-radius:3px;padding:2px 7px;margin-top:3px;display:inline-block;}
+.ci-w{font-size:10px;color:var(--b);margin-top:1px;}
+.ctag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:99px;margin-left:4px;}
+.tm{background:#FAECE7;color:#993C1D;}.tn{background:var(--n100);color:var(--n600);}
+
+/* PROG */
+.prog{height:5px;background:var(--n100);border-radius:99px;margin-bottom:.5rem;}
+.prog-fill{height:5px;background:var(--g);border-radius:99px;transition:width .3s;}
+.rbadge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:500;margin-bottom:1rem;}
+.rbadge.low{background:var(--rl);color:var(--rd);}
+.rbadge.mid{background:var(--al);color:var(--ad);}
+.rbadge.high{background:var(--gl);color:var(--gd);}
+
+/* SCORE */
+.score-big{font-size:64px;font-weight:700;font-family:var(--mono);line-height:1;text-align:center;padding:1rem 0 .25rem;}
+.score-sub{text-align:center;font-size:12px;color:var(--n400);margin-bottom:1rem;}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:1rem;}
+@media(max-width:480px){.score-grid{grid-template-columns:repeat(2,1fr);}}
+.si{background:var(--n50);border-radius:var(--rads);padding:10px;text-align:center;}
+.sv{font-size:22px;font-weight:700;font-family:var(--mono);}
+.sl{font-size:10px;color:var(--n400);margin-top:2px;}
+.verdict{display:flex;align-items:flex-start;gap:7px;padding:8px 11px;border-radius:var(--rads);font-size:12px;margin-bottom:6px;line-height:1.6;}
+.verdict.hit{background:var(--gl);color:var(--gd);}
+.verdict.partial{background:var(--al);color:var(--ad);}
+.verdict.miss{background:var(--rl);color:var(--rd);}
+
+/* HISTORY */
+.hist-item{background:#fff;border:1px solid var(--n200);border-radius:var(--rad);padding:12px 14px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:border .15s;}
+.hist-item:hover{border-color:var(--g);}
+.hi-co{font-size:13px;font-weight:500;}
+.hi-date{font-size:11px;color:var(--n400);margin-top:1px;}
+.hi-score{font-family:var(--mono);font-size:22px;font-weight:700;}
+.empty{text-align:center;padding:2rem 1rem;color:var(--n400);font-size:13px;border:1px dashed var(--n200);border-radius:var(--rad);}
+.divider{border:none;border-top:1px solid var(--n100);margin:1rem 0;}
+.note{background:var(--n50);border:1px solid var(--n200);border-radius:var(--rads);padding:9px 13px;font-size:12px;color:var(--n600);line-height:1.7;}
+.note strong{color:var(--n900);}
+
+/* STEP INDICATOR */
+.step-flow{display:flex;gap:0;margin-bottom:1.25rem;border-radius:var(--rad);overflow:hidden;border:1px solid var(--n200);}
+.sf{flex:1;text-align:center;padding:7px 4px;font-size:10px;font-weight:500;color:var(--n400);background:#fff;border-right:1px solid var(--n200);transition:all .2s;}
+.sf:last-child{border-right:none;}
+.sf.done{background:var(--gl);color:var(--gd);}
+.sf.active{background:var(--g);color:#fff;}
+.sf-n{display:block;font-size:13px;font-weight:700;font-family:var(--mono);margin-bottom:1px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="logo">ReBest</span>
+      <span class="brand-name">商談支援</span>
+    </div>
+    <div class="nav-steps">
+      <button class="ns active" onclick="go(0)" id="n0"><span class="sn">1</span>入力・リサーチ</button>
+      <button class="ns" onclick="go(1)" id="n1"><span class="sn">2</span>準備シート</button>
+      <button class="ns" onclick="go(2)" id="n2"><span class="sn">3</span>事前質問</button>
+      <button class="ns" onclick="go(3)" id="n3"><span class="sn">4</span>自主リサーチ</button>
+      <button class="ns" onclick="go(4)" id="n4"><span class="sn">5</span>商談後</button>
+      <button class="ns" onclick="go(5)" id="n5"><span class="sn">6</span>スコア履歴</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 0: 入力・リサーチ ===== -->
+<div class="page active" id="p0">
+  <div class="phase g">STEP 1 ─ アポ獲得後まず入力してAIリサーチを開始</div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">商談情報を入力</span><span class="badge bg">AI自動リサーチ</span></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>会社名 *</label><input type="text" id="i-co" placeholder="株式会社〇〇" oninput="sync()"></div>
+        <div class="field"><label>担当者名</label><input type="text" id="i-per" placeholder="〇〇 様" oninput="sync()"></div>
+        <div class="field"><label>送付者名（自分）</label><input type="text" id="i-send" placeholder="森山 泰希" value="森山 泰希" oninput="sync()"></div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>企業URL（採用ページ・HPなど）</label><input type="url" id="i-url" placeholder="https://www.example.co.jp" oninput="sync()"></div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>事前情報（任意）</label><input type="text" id="i-pre" placeholder="例）IT系スタートアップ、Wantedly掲載あり、SNS未活用" oninput="sync()"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>商談日</label><input type="date" id="i-date"></div>
+      </div>
+      <button class="btn g" id="btn-r" onclick="startResearch()" style="margin-top:6px;">✦ AIリサーチ開始（30〜40秒）</button>
+    </div>
+  </div>
+
+  <div id="r-load"></div>
+  <div id="r-result"></div>
+</div>
+
+<!-- ===== PAGE 1: 準備シート ===== -->
+<div class="page" id="p1">
+  <div class="phase g">STEP 2 ─ 商談準備シート（AI生成・編集可）</div>
+  <div id="prep-area"><div class="empty">STEP 1のリサーチを先に完了してください</div></div>
+</div>
+
+<!-- ===== PAGE 2: 事前質問 ===== -->
+<div class="page" id="p2">
+  <div class="phase a">STEP 3 ─ 事前質問を先方へ送付 → 回答を貼り付けて準備を完成させる</div>
+  <div id="q-area"><div class="empty">STEP 1のリサーチを先に完了してください</div></div>
+</div>
+
+<!-- ===== PAGE 3: 自主リサーチ ===== -->
+<div class="page" id="p3">
+  <div class="phase g">STEP 4 ─ メンバー自主リサーチチェックリスト</div>
+  <div id="cl-area"><div class="empty">STEP 1のリサーチを先に完了してください</div></div>
+</div>
+
+<!-- ===== PAGE 4: 商談後 ===== -->
+<div class="page" id="p4">
+  <div class="phase r">STEP 5 ─ 商談後 ／ 御礼メール ＋ セールス力総合評価</div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">商談議事録を貼り付け</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label>議事録（商談で出た内容・先方の発言・決まったことをそのまま貼ってください）</label>
+        <textarea id="i-min" rows="9" placeholder="例）&#10;・採用の現状：Indeed中心、月100万円以上かかっている&#10;・課題：エンジニアが全然応募来ない。媒体変えても改善しない&#10;・SNSについて：やりたいとは思っているが社内に発信できる人がいない&#10;・予算：年間で見直したい。今の半分以下にしたい&#10;・決裁者：その場の人事部長が決裁権を持っていた&#10;・先方の反応：SNS事例に興味を持ってくれた&#10;・次回：来週中に提案書を送ってほしいとのこと"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn g" id="btn-post" onclick="startPost()">✦ 御礼メール生成 ＋ セールス力評価を実行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="post-load"></div>
+  <div id="post-result"></div>
+</div>
+
+<!-- ===== PAGE 5: スコア履歴 ===== -->
+<div class="page" id="p5">
+  <div class="phase b">STEP 6 ─ 個人スコア履歴</div>
+  <div id="hist-area"></div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const API='https://api.anthropic.com/v1/messages';
+let D={};
+
+/* ─── nav ─── */
+function go(n){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.ns').forEach((s,i)=>{
+    s.classList.toggle('active',i===n);
+    if(i<n)s.classList.add('done');else if(i>n)s.classList.remove('done');
+  });
+  if(n===5)renderHist();
+  window.scrollTo(0,0);
+}
+
+function sync(){
+  D.co=document.getElementById('i-co').value.trim();
+  D.per=document.getElementById('i-per').value.trim();
+  D.send=document.getElementById('i-send').value.trim()||'森山 泰希';
+  D.url=document.getElementById('i-url').value.trim();
+  D.pre=document.getElementById('i-pre').value.trim();
+  D.date=document.getElementById('i-date').value;
+}
+
+/* ─── API ─── */
+async function api(prompt,search,tok=3500){
+  const body={model:'claude-sonnet-4-20250514',max_tokens:tok,messages:[{role:'user',content:prompt}]};
+  if(search)body.tools=[{type:'web_search_20250305',name:'web_search'}];
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  return d.content.map(i=>i.text||'').filter(Boolean).join('');
+}
+
+function pj(txt){
+  let s=txt.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  const st=s.indexOf('{');
+  if(st===-1)throw new Error('JSONが見つかりません');
+  let dep=0,end=-1;
+  for(let i=st;i<s.length;i++){if(s[i]==='{')dep++;else if(s[i]==='}'){dep--;if(dep===0){end=i;break;}}}
+  if(end===-1)throw new Error('JSONが不完全です（max_tokensを超えた可能性があります）');
+  let j=s.slice(st,end+1);
+  j=j.replace(/,\s*([}\]])/g,'$1');
+  const parsed=JSON.parse(j);
+  // Ensure all array fields exist
+  const arrFields=['known','unknown','cause_categories','checklist','job_ads.platforms','competitors.business','competitors.hiring','strengths','improvements','next_actions','next_actions','key_findings','priority_issues'];
+  if(parsed.job_ads && !Array.isArray(parsed.job_ads.platforms)) parsed.job_ads.platforms=[];
+  if(parsed.competitors && !Array.isArray(parsed.competitors.business)) parsed.competitors.business=[];
+  if(parsed.competitors && !Array.isArray(parsed.competitors.hiring)) parsed.competitors.hiring=[];
+  ['known','unknown','cause_categories','checklist','strengths','improvements','next_actions','key_findings','priority_issues'].forEach(k=>{
+    if(parsed[k]!==undefined && !Array.isArray(parsed[k])) parsed[k]=[];
+    if(parsed[k]===undefined) parsed[k]=[];
+  });
+  if(parsed.questions!==undefined && !Array.isArray(parsed.questions)) parsed.questions=[];
+  return parsed;
+}
+
+/* ─── loading ─── */
+function setLoad(id,steps){
+  document.getElementById(id).innerHTML=`<div class="card"><div class="card-body"><div class="lslist">${steps.map((s,i)=>`<div class="ls ${i===0?'running':'pending'}" id="ls${id}${i}"><span class="ls-ic">${i===0?`<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>`:'○'}</span><span>${s}</span></div>`).join('')}</div></div></div>`;
+}
+function updLS(id,i,st,txt){
+  const el=document.getElementById(`ls${id}${i}`);
+  if(!el)return;
+  const ic={running:`<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>`,ok:'✓',err:'✗',pending:'○'};
+  el.className=`ls ${st}`;
+  el.querySelector('.ls-ic').innerHTML=ic[st]||'○';
+  if(txt)el.querySelector('span:last-child').textContent=txt;
+}
+function clr(id){document.getElementById(id).innerHTML='';}
+
+/* ══════════════════════════════════
+   STEP 1: リサーチ
+══════════════════════════════════ */
+async function startResearch(){
+  sync();
+  if(!D.co){alert('会社名を入力してください');return;}
+  const btn=document.getElementById('btn-r');
+  btn.disabled=true;
+  setLoad('r-load',[
+    `「${D.co}」の事業・組織・採用状況を調査しています`,
+    '採用ページ・求人票・SNS・競合を分析しています',
+    '3C・採用力・WHO・WHAT分析と仮説を生成しています',
+    'その会社専用の事前質問リストを生成しています'
+  ]);
+  clr('r-result');
+
+  try{
+    /* STEP1: リサーチ */
+    updLS('r-load',0,'running');
+    const urlInfo=D.url?`企業URL: ${D.url}`:'';
+    const p1=`採用コンサル会社ReBestの営業として「${D.co}」への商談準備のためウェブ検索で調査してください。
+${urlInfo}
+${D.pre?`事前情報: ${D.pre}`:''}
+
+以下の情報を調べ、JSONのみ返してください（前置き・コードブロック不要）:
+キー一覧: company_name(正式社名), business(事業内容・収益モデル・2文), phase(スタートアップまたは拡大期または安定期または不明), employees(従業員数), founded(設立年), recent_news(採用背景になる直近ニュース・1文), job_ads(オブジェクト: exists真偽値, platforms文字列配列, quality高中低不明の文字列, detail求人票の質1文), recruit_page(オブジェクト: exists真偽値, quality高中低不明, detail採用ページ説明1文), sns(オブジェクト: x・instagram・linkedin・noteそれぞれexists真偽値とactive真偽値, summary総評1文), competitors(オブジェクト: business事業競合の文字列配列, hiring採用競合の文字列配列), known(わかったこと3項目の文字列配列), unknown(わからなかったこと4項目の文字列配列)`;
+    const r1=await api(p1,true,3000);
+    D.res=pj(r1);
+    updLS('r-load',0,'ok',`「${D.res.company_name}」の事業・採用状況を調査しました`);
+    updLS('r-load',1,'ok','採用ページ・求人票・SNS・競合を分析しました');
+
+    /* STEP2: 分析 */
+    updLS('r-load',2,'running');
+    const p2=`ReBest採用コンサル営業として以下のリサーチ結果を深く分析してください。
+リサーチ結果: ${JSON.stringify(D.res)}
+
+「採用力=企業力×労働条件・処遇×採用活動」の方程式、3C分析、WHO分析（即戦力・適性・知識・ポテンシャルの分類）、WHAT分析（理念ビジョン・戦略将来性・事業商品・仕事ミッション・風土・人材環境・職場環境・制度待遇の8要因）に基づき分析し、JSONのみ返してください（前置き・コードブロック不要）:
+キー一覧: hypothesis(3C・採用力3要素・WHO・WHATを踏まえた構造的課題仮説4文), company_power(企業力の評価と根拠1文), labor_cond(労働条件の評価と根拠1文), hiring_activity(採用活動の評価と課題1文), who(採用ターゲット像・類型と現在地2文), what(勝てる訴求軸と理由2文), opening(商談冒頭で刺さる一言1文), cause_categories(recognition・attraction・selection・cost・retention・strategyから該当するものの文字列配列), checklist(メンバーが調べるべきこと5から8項目の配列。各要素はlabel・hint・where・must真偽値・ai_finding文字列のオブジェクト)`;
+    const r2=await api(p2,false,4000);
+    D.ana=pj(r2);
+    updLS('r-load',2,'ok','3C・採用力・WHO・WHAT分析と仮説を生成しました');
+
+    /* STEP3: 事前質問 */
+    updLS('r-load',3,'running');
+    const p3=`ReBest採用コンサルとして「${D.res.company_name}」専用の事前質問を生成してください。
+リサーチ結果: ${JSON.stringify(D.res)}
+分析結果: ${JSON.stringify(D.ana)}
+
+ルール: リサーチでわかったことは聞かない。わからないことだけを5から6問質問する。
+JSONのみ返してください（前置き・コードブロック不要）:
+キー: questions(配列。各要素はid整数, priority文字列highまたはmidまたはlow, why質問が必要な理由1文, q先方への質問文, type文字列singleまたはmultiまたはscaleまたはtext, choices文字列配列typeがsingleかmultiの場合のみ)`;
+    const r3=await api(p3,false,2500);
+    D.qs=pj(r3);
+    updLS('r-load',3,'ok','事前質問リストを生成しました');
+
+    clr('r-load');
+    renderResult();
+    renderPrep();
+    renderQA();
+    renderCL();
+    ['n1','n2','n3'].forEach(id=>document.getElementById(id).classList.add('done'));
+
+  }catch(e){
+    clr('r-load');
+    document.getElementById('r-load').innerHTML=`<div class="card"><div class="card-body"><div class="ls err"><span class="ls-ic">✗</span><span>エラー: ${e.message} ─ 再試行してください</span></div></div></div>`;
+  }
+  btn.disabled=false;
+}
+
+/* リサーチ結果サマリー */
+function renderResult(){
+  const r=D.res,a=D.ana;
+  const pm={recognition:'認知・母集団',attraction:'魅力化・CX',selection:'選考・面接',cost:'採用コスト',retention:'定着・活躍',strategy:'戦略・設計'};
+  document.getElementById('r-result').innerHTML=`
+    <div class="card">
+      <div class="card-head"><span class="card-title">リサーチ完了 ─ ${r.company_name}</span><span class="badge bg">AI調査完了</span></div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--n500);margin-bottom:3px;">構造的課題仮説</div>
+        <div class="aib" style="margin-bottom:10px;">${a.hypothesis}</div>
+        <div style="font-size:11px;color:var(--n500);margin-bottom:3px;">オープニングで刺さる一言</div>
+        <div class="aib a" style="margin-bottom:10px;">${a.opening}</div>
+        <div style="font-size:11px;color:var(--n500);margin-bottom:5px;">採用力3要素診断</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+          <div style="background:var(--n50);border-radius:var(--rads);padding:8px 10px;font-size:11px;"><div style="font-weight:500;color:var(--n600);margin-bottom:2px;">企業力</div><div>${a.company_power||'─'}</div></div>
+          <div style="background:var(--n50);border-radius:var(--rads);padding:8px 10px;font-size:11px;"><div style="font-weight:500;color:var(--n600);margin-bottom:2px;">労働条件・処遇</div><div>${a.labor_cond||'─'}</div></div>
+          <div style="background:var(--n50);border-radius:var(--rads);padding:8px 10px;font-size:11px;"><div style="font-weight:500;color:var(--n600);margin-bottom:2px;">採用活動（改善余地）</div><div>${a.hiring_activity||'─'}</div></div>
+        </div>
+        <div class="ku">
+          <div class="ku-card k"><div class="ku-head">✓ わかったこと（質問不要）</div>${(Array.isArray(r.known)?r.known:[]).map(k=>`<div class="ku-item"><span>・</span><span>${k}</span></div>`).join('')}</div>
+          <div class="ku-card u"><div class="ku-head">? わからないこと（質問が必要）</div>${(Array.isArray(r.unknown)?r.unknown:[]).map(k=>`<div class="ku-item"><span>・</span><span>${k}</span></div>`).join('')}</div>
+        </div>
+        <div style="font-size:11px;color:var(--n500);margin-bottom:4px;">課題カテゴリ</div>
+        <div class="chips">${(Array.isArray(a.cause_categories)?a.cause_categories:[]).map(c=>`<span class="chip sel" style="pointer-events:none">${pm[c]||c}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn g" onclick="go(1)">準備シートを見る →</button>
+      <button class="btn" onclick="go(2)" style="border-color:var(--a);color:var(--ad);">事前質問を準備する →</button>
+    </div>`;
+}
+
+/* ══════════════════════════════════
+   STEP 2: 準備シート
+══════════════════════════════════ */
+function renderPrep(){
+  const r=D.res||{},a=D.ana||{};
+  if(!r.company_name&&!D.co)return;
+  const flds=[
+    {id:'pf-biz',lbl:'主力事業・収益モデル・成長フェーズ',val:r.business||''},
+    {id:'pf-comp',lbl:'競合（事業競合・採用競合）',val:[(Array.isArray(r.competitors?.business)?r.competitors.business:[]).join('・')+'（事業）',(Array.isArray(r.competitors?.hiring)?r.competitors.hiring:[]).join('・')+'（採用）'].join(' ／ ')},
+    {id:'pf-ch',lbl:'採用媒体・チャネル',val:(Array.isArray(r.job_ads?.platforms)?r.job_ads.platforms:[]).join('・')+' ─ 質:'+(r.job_ads?.quality||'不明')+' '+(r.job_ads?.detail||'')},
+    {id:'pf-jp',lbl:'採用ページ・求人票の質',val:(r.recruit_page?.detail||'─')+' 質:'+(r.recruit_page?.quality||'不明')},
+    {id:'pf-sns',lbl:'SNS活用状況',val:r.sns?.summary||'─'},
+    {id:'pf-news',lbl:'直近ニュース・採用背景',val:r.recent_news||'─'},
+  ];
+  const fldsHtml=flds.map(f=>`<div style="margin-bottom:10px;"><div style="font-size:11px;color:var(--n400);margin-bottom:2px;">${f.lbl}</div><textarea style="width:100%;padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--n200);border-radius:var(--rads);background:var(--gl);color:var(--gd);resize:vertical;outline:none;line-height:1.6;" id="${f.id}" rows="2">${f.val}</textarea></div>`).join('');
+
+  document.getElementById('prep-area').innerHTML=`
+    <div class="card">
+      <div class="card-head"><span class="card-title">構造分析（3C・採用力・WHO・WHAT）</span><span class="badge bg">AI自動生成</span></div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--n400);margin-bottom:3px;">課題仮説</div>
+        <textarea style="width:100%;padding:8px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--g);border-radius:var(--rads);background:var(--gl);color:var(--gd);resize:vertical;outline:none;line-height:1.7;" id="pf-hyp" rows="3">${a.hypothesis||''}</textarea>
+        <div style="margin-top:10px;font-size:11px;color:var(--n400);margin-bottom:3px;">オープニング仮説（最初の一言）</div>
+        <textarea style="width:100%;padding:8px 12px;font-size:13px;font-family:var(--font);border:1px solid var(--a);border-radius:var(--rads);background:var(--al);color:var(--ad);resize:vertical;outline:none;" id="pf-open" rows="2">${a.opening||''}</textarea>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:11px;color:var(--n400);margin-bottom:3px;">WHO（採用ターゲット）</div><textarea style="width:100%;padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--b);border-radius:var(--rads);background:var(--bl);color:var(--bd);resize:vertical;outline:none;" id="pf-who" rows="2">${a.who||''}</textarea></div>
+          <div><div style="font-size:11px;color:var(--n400);margin-bottom:3px;">WHAT（勝てる訴求軸）</div><textarea style="width:100%;padding:7px 10px;font-size:12px;font-family:var(--font);border:1px solid var(--b);border-radius:var(--rads);background:var(--bl);color:var(--bd);resize:vertical;outline:none;" id="pf-what" rows="2">${a.what||''}</textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">リサーチ情報（編集可）</span></div>
+      <div class="card-body">${fldsHtml}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">仮説サマリー</span></div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--n400);margin-bottom:5px;">必ず確認すること</div>
+        <div class="chips" id="ctags">${['採用予算','決裁者','直近の採用失敗','競合他社との比較','採用ペルソナの有無','今期の採用目標','離職率'].map(t=>`<span class="chip" onclick="this.classList.toggle('sel')">${t}</span>`).join('')}</div>
+        <div style="margin-top:10px;font-size:11px;color:var(--n400);margin-bottom:4px;">仮説の自信度</div>
+        <div style="display:flex;gap:4px;" id="stars">${[1,2,3,4,5].map(n=>`<button style="font-size:20px;border:none;background:none;cursor:pointer;color:var(--n200);padding:0;transition:color .1s;" onclick="setStar(${n})">☆</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn g" onclick="go(2)">事前質問を準備する →</button>
+      <button class="btn b" onclick="printPrep()">準備シートをPDF保存</button>
+    </div>`;
+}
+
+function setStar(n){
+  document.querySelectorAll('#stars button').forEach((s,i)=>{s.textContent=i<n?'★':'☆';s.style.color=i<n?'var(--a)':'var(--n200)';});
+}
+
+/* ─── PDF出力 ─── */
+function printPrep(){
+  const r=D.res||{},a=D.ana||{};
+  const co=(r.company_name||D.co||'企業名未設定');
+  const dt=new Date().toLocaleDateString('ja-JP');
+  const esc=s=>(s||'─').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const hyp=esc(document.getElementById('pf-hyp')?.value||a.hypothesis);
+  const op=esc(document.getElementById('pf-open')?.value||a.opening);
+  const who=esc(document.getElementById('pf-who')?.value||a.who);
+  const what=esc(document.getElementById('pf-what')?.value||a.what);
+  const biz=esc(document.getElementById('pf-biz')?.value||r.business);
+  const comp=esc(document.getElementById('pf-comp')?.value);
+  const ch=esc(document.getElementById('pf-ch')?.value);
+  const jp=esc(document.getElementById('pf-jp')?.value);
+  const sns=esc(document.getElementById('pf-sns')?.value||r.sns?.summary);
+  const news=esc(document.getElementById('pf-news')?.value||r.recent_news);
+  const cp=esc(a.company_power);const lc=esc(a.labor_cond);const ha=esc(a.hiring_activity);
+  const causes=(a.cause_categories||[]).join('・')||'─';
+  const tags=['採用予算','決裁者','直近の採用失敗','競合他社との比較','採用ペルソナの有無','今期の採用目標','離職率'].map(t=>`<span style="display:inline-block;font-size:8px;padding:2px 7px;border-radius:3px;margin:2px;background:#E1F5EE;color:#085041;">□ ${t}</span>`).join('');
+  const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>商談準備シート ─ ${co}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Noto Sans JP',sans-serif;font-size:11px;color:#1A1A17;background:#fff;}.bar{background:#F0EFE9;border-bottom:1px solid #E2E0D8;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;}.btnp{padding:7px 18px;background:#1D9E75;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;}.a4{width:210mm;margin:0 auto;padding:10mm 12mm;}.hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1D9E75;padding-bottom:4mm;margin-bottom:5mm;}.lg{background:#1D9E75;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;}.sec{border:1px solid #E2E0D8;border-radius:4px;margin-bottom:4mm;overflow:hidden;}.sh{padding:4px 10px;font-size:9px;font-weight:700;}.sh.g{background:#1D9E75;color:#fff;}.sh.a{background:#EF9F27;color:#fff;}.sh.b{background:#378ADD;color:#fff;}.sh.dk{background:#1A1A17;color:#fff;}.sh.r{background:#E24B4A;color:#fff;}.sb{padding:7px 10px;}.fl{font-size:9px;color:#9B9890;margin-bottom:2px;}.fv{font-size:11px;border-radius:3px;padding:4px 8px;line-height:1.6;margin-bottom:5px;}.fv.g{background:#E1F5EE;color:#085041;}.fv.a{background:#FAEEDA;color:#854F0B;}.fv.b{background:#E6F1FB;color:#0C447C;}.fv.gr{background:#F0EFE9;color:#1A1A17;}.g2{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-bottom:4mm;}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm;margin-bottom:4mm;}.gi{background:#F0EFE9;border-radius:4px;padding:6px 8px;font-size:10px;line-height:1.5;}.gl{font-size:9px;color:#5F5E5A;font-weight:500;margin-bottom:2px;}.footer{border-top:1px solid #E2E0D8;margin-top:4mm;padding-top:2mm;font-size:8px;color:#9B9890;display:flex;justify-content:space-between;}@media print{.bar{display:none;}.a4{padding:8mm 10mm;}@page{size:A4;margin:0;}}</style></head><body>
+<div class="bar"><span style="font-weight:700;font-size:13px;">商談準備シート ─ ${co}</span><button class="btnp" onclick="window.print()">PDF保存 / 印刷</button></div>
+<div class="a4">
+<div class="hdr"><div><span class="lg">ReBest</span><strong style="font-size:15px;">商談準備シート</strong><div style="font-size:9px;color:#9B9890;margin-top:2px;">企業名: ${co}　商談日: ${dt}</div></div><div style="text-align:right;font-size:9px;color:#9B9890;">採用力 = 企業力 × 労働条件 × 採用活動</div></div>
+<div class="sec"><div class="sh g">構造的課題仮説（3C・採用力3要素・WHO・WHAT）</div><div class="sb"><div class="fl">課題仮説</div><div class="fv g">${hyp}</div><div class="fl">オープニング仮説</div><div class="fv a">${op}</div></div></div>
+<div class="g3"><div class="gi"><div class="gl">企業力</div>${cp}</div><div class="gi"><div class="gl">労働条件・処遇</div>${lc}</div><div class="gi"><div class="gl">採用活動（改善余地）</div>${ha}</div></div>
+<div class="g2"><div class="sec"><div class="sh b">WHO（採用ターゲット）</div><div class="sb"><div class="fv b" style="margin-bottom:0;">${who}</div></div></div><div class="sec"><div class="sh b">WHAT（勝てる訴求軸）</div><div class="sb"><div class="fv b" style="margin-bottom:0;">${what}</div></div></div></div>
+<div class="sec"><div class="sh dk">リサーチ情報</div><div class="sb"><div class="g2" style="margin-bottom:0;"><div><div class="fl">事業・収益モデル</div><div class="fv gr">${biz}</div><div class="fl">競合（事業・採用）</div><div class="fv gr">${comp}</div><div class="fl">直近ニュース</div><div class="fv gr" style="margin-bottom:0;">${news}</div></div><div><div class="fl">採用媒体・チャネル</div><div class="fv gr">${ch}</div><div class="fl">採用ページ・求人票</div><div class="fv gr">${jp}</div><div class="fl">SNS活用状況</div><div class="fv gr" style="margin-bottom:0;">${sns}</div></div></div></div></div>
+<div class="sec"><div class="sh a">課題カテゴリ・確認事項</div><div class="sb"><div style="margin-bottom:4px;font-size:9px;"><strong>課題: </strong>${causes}</div><div>${tags}</div></div></div>
+<div class="footer"><span>ReBest ─ 採用に困らない社会を実現する</span><span>Re × Best（関わった人のベストを更新し続ける）</span><span>${dt}</span></div>
+</div></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+
+/* ══════════════════════════════════
+   STEP 3: 事前質問
+══════════════════════════════════ */
+function renderQA(){
+  if(!D.qs?.questions)return;
+  const qs=[...(Array.isArray(D.qs.questions)?D.qs.questions:[])].sort((a,b)=>({high:0,mid:1,low:2}[a.priority]-{high:0,mid:1,low:2}[b.priority]));
+  const co=D.res?.company_name||D.co||'貴社';
+  const send=D.send||'森山 泰希';
+  const per=D.per||'ご担当者';
+
+  const qCards=(Array.isArray(qs)?qs:[]).map(q=>{
+    let ans='';
+    if(q.type==='single'||q.type==='multi')ans=`<div class="chips">${(Array.isArray(q.choices)?q.choices:[]).map(c=>`<span class="chip" onclick="this.classList.toggle('sel')">${c}</span>`).join('')}</div>`;
+    else if(q.type==='scale')ans=`<div class="sbtnrow">${[1,2,3,4,5].map(n=>`<button class="sbtn">${n}</button>`).join('')}</div><div style="font-size:10px;color:var(--n400);margin-top:2px;">1=全くうまくいっていない ─ 5=非常にうまくいっている</div>`;
+    else ans=`<input type="text" style="width:100%;padding:5px 9px;font-size:12px;border:1px solid var(--n200);border-radius:var(--rads);background:var(--n50);outline:none;margin-top:3px;" placeholder="自由記入">`;
+    const pc=q.priority==='high'?'h':q.priority==='mid'?'m':'l';
+    const pl=q.priority==='high'?'優先度 高':q.priority==='mid'?'優先度 中':'優先度 低';
+    return `<div class="qcard ${q.priority}"><div class="qh"><span class="qq">Q${q.id}. ${q.q}</span><span class="pp ${pc}">${pl}</span></div><div class="qb"><div class="qwhy">💡 ${q.why}</div>${ans}</div></div>`;
+  }).join('');
+
+  /* メール文生成 */
+  const researchPoints=[];
+  if(D.res?.job_ads?.exists)researchPoints.push(`・採用媒体（${(D.res.job_ads.platforms||[]).join('・')}）への掲載を拝見しました`);
+  if(D.res?.recruit_page?.exists)researchPoints.push(`・採用ページを拝見し、${D.res.recruit_page.detail||'貴社の取り組みを'}確認しました`);
+  if(D.res?.sns?.summary)researchPoints.push(`・SNSの発信状況も確認させていただきました`);
+  if(D.res?.recent_news)researchPoints.push(`・${D.res.recent_news}`);
+  const rpTxt=researchPoints.slice(0,3).join('\n');
+
+  const qTxt=(Array.isArray(qs)?qs:[]).map(q=>{
+    let ans='';
+    if(q.type==='single'||q.type==='multi')ans='\n'+(Array.isArray(q.choices)?q.choices:[]).map((c,i)=>`　${['①','②','③','④','⑤','⑥','⑦'][i]||'・'} ${c}`).join('\n');
+    else if(q.type==='scale')ans='\n　1（全くうまくいっていない）→ 5（非常にうまくいっている）\n　→ 回答：（　　）';
+    else ans='\n→ （　　　　　　　　　　　）';
+    return `Q${q.id}. ${q.q}${ans}`;
+  }).join('\n\n');
+
+  const mailTxt=`${per}\n\nお世話になっております。ReBestの${send}でございます。\n\nこのたびは商談のお時間をいただきありがとうございます。\n商談に向けて、貴社のことを事前に調べさせていただきました。\n\n${rpTxt}\n\n拝見した上でいくつか確認させていただきたい点がございます。\nご多忙のところ恐縮ですが、選択式中心で2〜3分ほどで完了します。\nご回答いただけますと、当日より的確なご提案ができますので、\nぜひよろしくお願いいたします。\n\n─────────────────────────\n【事前確認シート ─ ${co}様】\n─────────────────────────\n\n${qTxt}\n\n─────────────────────────\n\nご回答はこのメールへの返信で構いません。\nどうぞよろしくお願いいたします。\n\nReBest　${send}`;
+
+  const chatTxt=`${per}\n\n商談前に${qs.length}問だけご確認させてください🙏\n（貴社を調べた上での質問です）\n\n`+(Array.isArray(qs)?qs:[]).map(q=>{
+    let ans='';
+    if(q.type==='single'||q.type==='multi')ans='\n'+(Array.isArray(q.choices)?q.choices:[]).map((c,i)=>`${['①','②','③','④','⑤','⑥'][i]||'・'}${c}`).join(' ');
+    else if(q.type==='scale')ans='\n1〜5で教えてください';
+    return `Q${q.id}. ${q.q}${ans}`;
+  }).join('\n\n');
+
+  document.getElementById('q-area').innerHTML=`
+    <div class="card">
+      <div class="card-head"><span class="card-title">${co} 専用 ─ 事前質問リスト（${qs.length}問）</span><span class="badge bg">AIカスタム生成</span></div>
+      <div class="card-body">${qCards}</div>
+    </div>
+    <div style="font-size:13px;font-weight:500;margin-bottom:.75rem;">先方へ送付する</div>
+    <div class="tout">
+      <div class="th2"><span class="tt">メール本文（「調べた上での質問」が伝わる熱意スタイル）</span><button class="bcopy" id="c1" onclick="cpTxt('m1','c1')">コピー</button></div>
+      <div class="tbody" id="m1">${mailTxt}</div>
+    </div>
+    <div class="tout">
+      <div class="th2"><span class="tt">チャット・LINE用（短縮版）</span><button class="bcopy" id="c2" onclick="cpTxt('m2','c2')">コピー</button></div>
+      <div class="tbody" id="m2">${chatTxt}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">回答が届いたら貼り付けて準備を完成させる</span><span class="badge ba">STEP 3b</span></div>
+      <div class="card-body">
+        <div class="field">
+          <label>先方からの回答をここに貼り付けてください（メールの返信・LINEのやりとりをそのまま）</label>
+          <textarea id="ans-input" rows="6" placeholder="例）&#10;Q1: ④採用にかかるコスト・時間が大きすぎる&#10;Q2: エンジニア2名、営業1名。今期中に採りたい&#10;Q3: Indeed・Wantedly。SNSはやっていない&#10;Q4: 2点&#10;Q5: SNSを使った採用に興味がある"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn g" onclick="applyAnswers()">✦ 回答を反映して準備を最終版にする</button>
+        </div>
+        <div id="ans-result"></div>
+      </div>
+    </div>`;
+}
+
+async function applyAnswers(){
+  const ans=document.getElementById('ans-input').value.trim();
+  if(!ans){alert('回答を貼り付けてください');return;}
+  const btn=event.target;btn.disabled=true;btn.textContent='生成中...';
+  document.getElementById('ans-result').innerHTML=`<div class="ls running" style="margin-top:8px;"><span class="ls-ic"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></span><span>回答を反映して準備シートを最終版に更新しています...</span></div>`;
+  try{
+    const p=`ReBest採用コンサルとして以下の情報を統合し、商談準備の最終版を作成してください。
+
+当初の仮説: ${D.ana?.hypothesis||'─'}
+先方からの事前回答: ${ans}
+リサーチ情報: ${JSON.stringify(D.res||{})}
+
+JSONのみ返してください（前置き・コードブロック不要）:
+キー: updated_hypothesis(回答を踏まえた更新後の課題仮説3文), updated_opening(更新後のオープニング仮説1文), key_findings(回答から判明した重要なこと3項目の文字列配列), priority_issues(最優先で確認すべき課題2項目の文字列配列), proposal_direction(提案の方向性2文)`;
+    const r=await api(p,false,2000);
+    const d=pj(r);
+    D.finalPrep=d;
+    if(document.getElementById('pf-hyp'))document.getElementById('pf-hyp').value=d.updated_hypothesis||'';
+    if(document.getElementById('pf-open'))document.getElementById('pf-open').value=d.updated_opening||'';
+    document.getElementById('ans-result').innerHTML=`
+      <div style="margin-top:10px;">
+        <div class="aib" style="margin-bottom:8px;"><strong>更新後の課題仮説：</strong><br>${d.updated_hypothesis||'─'}</div>
+        <div class="aib a" style="margin-bottom:8px;"><strong>更新後のオープニング：</strong><br>${d.updated_opening||'─'}</div>
+        <div class="aib b" style="margin-bottom:8px;"><strong>回答から判明した重要事項：</strong><br>${(Array.isArray(d.key_findings)?d.key_findings:[]).map((k,i)=>`${i+1}. ${k}`).join('<br>')}</div>
+        <div class="aib p"><strong>提案の方向性：</strong><br>${d.proposal_direction||'─'}</div>
+        <div class="btn-row"><button class="btn b" onclick="printPrep()">最終版準備シートをPDF保存</button><button class="btn g" onclick="go(4)">商談後の処理へ →</button></div>
+      </div>`;
+  }catch(e){
+    document.getElementById('ans-result').innerHTML=`<div class="ls err" style="margin-top:8px;"><span class="ls-ic">✗</span><span>エラー: ${e.message}</span></div>`;
+  }
+  btn.disabled=false;btn.textContent='✦ 回答を反映して準備を最終版にする';
+}
+
+/* ══════════════════════════════════
+   STEP 4: チェックリスト
+══════════════════════════════════ */
+function renderCL(){
+  if(!D.ana?.checklist || !Array.isArray(D.ana.checklist))return;
+  const items=D.ana.checklist;
+  const total=items.length;
+  const listHtml=(Array.isArray(items)?items:[]).map(item=>`<div class="ci"><input type="checkbox" class="ci-chk" onchange="updProg(${total})"><div class="ci-b"><div class="ci-l">${item.label}<span class="ctag ${item.must?'tm':'tn'}">${item.must?'必須':'推奨'}</span></div><div class="ci-h">${item.hint}</div>${item.ai_finding?`<div class="ci-ai">✓ AIリサーチ済み：${item.ai_finding}</div>`:''}<div class="ci-w">${item.where}</div></div></div>`).join('');
+  document.getElementById('cl-area').innerHTML=`
+    <div style="margin-bottom:.75rem;"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--n400);margin-bottom:3px;"><span>リサーチ完了度</span><span id="pp">0%</span></div><div class="prog"><div class="prog-fill" id="pf2" style="width:0%"></div></div></div>
+    <div id="rb" class="rbadge low">準備不足 ─ まずは必須項目から</div>
+    <div class="cl">${listHtml}</div>
+    <div class="divider"></div>
+    <div class="note"><strong>合言葉：</strong>「調べれば分かることを先方に聞かない」。完了度<strong>80%以上</strong>が商談GOの基準。AIリサーチ済み（緑ラベル）は確認するだけでOK。</div>
+    <div class="btn-row"><button class="btn g" onclick="go(4)">商談後の処理へ →</button></div>`;
+}
+
+function updProg(total){
+  const done=[...document.querySelectorAll('#cl-area .ci-chk')].filter(c=>c.checked).length;
+  const pct=total?Math.round(done/total*100):0;
+  const pf=document.getElementById('pf2'),pp=document.getElementById('pp'),rb=document.getElementById('rb');
+  if(pf)pf.style.width=pct+'%';if(pp)pp.textContent=pct+'%';
+  if(rb){
+    if(pct>=80){rb.className='rbadge high';rb.textContent='商談準備OK ─ 事前質問を送付して商談へ';}
+    else if(pct>=50){rb.className='rbadge mid';rb.textContent='もう少し ─ 必須項目を優先的に埋めてください';}
+    else{rb.className='rbadge low';rb.textContent='準備不足 ─ まずは必須項目から';}
+  }
+}
+
+/* ══════════════════════════════════
+   STEP 5: 商談後
+══════════════════════════════════ */
+async function startPost(){
+  const mins=document.getElementById('i-min').value.trim();
+  if(!mins){alert('議事録を入力してください');return;}
+  const btn=document.getElementById('btn-post');
+  btn.disabled=true;
+  setLoad('post-load',['御礼メールを生成しています（成約率アップ視点）','仮説と議事録を照合しています','準備力・セールス力を総合評価しています','次回へのアドバイスを生成しています']);
+  clr('post-result');
+
+  const co=D.res?.company_name||D.co||'先方企業';
+  const send=D.send||'森山 泰希';
+  const per=D.per||'ご担当者';
+  const hyp=document.getElementById('pf-hyp')?.value||D.ana?.hypothesis||'─';
+  const op=document.getElementById('pf-open')?.value||D.ana?.opening||'─';
+
+  try{
+    updLS('post-load',0,'running');
+    const p1=`ReBest採用コンサル「${send}」として「${co}」への商談御礼メールを生成してください。
+議事録: ${mins}
+
+成約率アップのポイント:
+・商談で刺さった内容を具体的に引用して共感を示す
+・先方の課題を正確に言語化して「わかってもらえている感」を出す
+・次のアクションを明確に提示して主導権を持つ
+・押しつけず「一緒に解決したい」スタンスを表現する
+
+JSONのみ返してください（前置き・コードブロック不要）:
+キー: subject(件名), body(メール本文。感謝→商談の振り返りと課題の言語化→提案方向性→次のアクション→締め。具体的で温かみのある文体で)`;
+    const r1=await api(p1,false,2500);
+    D.mail=pj(r1);
+    updLS('post-load',0,'ok','御礼メールを生成しました');
+
+    updLS('post-load',1,'running');
+    updLS('post-load',2,'running');
+    const p2=`採用コンサルタントの商談準備力とセールス力を評価してください。
+
+事前仮説: ${hyp}
+オープニング仮説: ${op}
+議事録: ${mins}
+
+JSONのみ返してください（前置き・コードブロック不要）:
+キー: total_score(0から100の整数・総合スコア), prep_score(0から100・準備力スコア), hearing_score(0から100・ヒアリング力スコア), proposal_score(0から100・提案力スコア), closing_score(0から100・クロージング力スコア), issue_verdict(hitまたはpartialまたはmiss), issue_analysis(課題仮説の的中分析3文), open_verdict(hitまたはpartialまたはmiss), open_analysis(OP仮説の評価2文), strengths(今回の商談の良かった点2項目の文字列配列), improvements(改善すべき点2項目の文字列配列), next_actions(議事録から読み取れる次のアクション2から3項目の文字列配列), advice(次回の商談に向けた具体的なアドバイス3文)`;
+    const r2=await api(p2,false,2500);
+    D.score=pj(r2);
+    updLS('post-load',1,'ok','仮説と議事録を照合しました');
+    updLS('post-load',2,'ok','準備力・セールス力を総合評価しました');
+    updLS('post-load',3,'ok','次回へのアドバイスを生成しました');
+
+    /* スコア保存 */
+    saveScore();
+
+    clr('post-load');
+    renderPostResult();
+    document.getElementById('n4').classList.add('done');
+    document.getElementById('n5').classList.add('done');
+
+  }catch(e){
+    clr('post-load');
+    document.getElementById('post-load').innerHTML=`<div class="card"><div class="card-body"><div class="ls err"><span class="ls-ic">✗</span><span>エラー: ${e.message} ─ 再試行してください</span></div></div></div>`;
+  }
+  btn.disabled=false;
+}
+
+function renderPostResult(){
+  const m=D.mail,s=D.score;
+  if(!m||!s)return;
+  const sc=n=>n>=75?'var(--g)':n>=50?'var(--a)':'var(--r)';
+  const vm={hit:['✓ 的中','hit'],partial:['△ 部分一致','partial'],miss:['✗ 外れ','miss']};
+  const hyp=document.getElementById('pf-hyp')?.value||D.ana?.hypothesis||'─';
+  const op=document.getElementById('pf-open')?.value||D.ana?.opening||'─';
+
+  document.getElementById('post-result').innerHTML=`
+    <div class="card">
+      <div class="card-head"><span class="card-title">御礼メール（成約率アップ視点で生成）</span><span class="badge bg">AI自動生成</span></div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--n400);margin-bottom:3px;">件名</div>
+        <div style="padding:7px 11px;background:var(--n50);border:1px solid var(--n200);border-radius:var(--rads);font-size:13px;margin-bottom:10px;">${m.subject||''}</div>
+        <div class="tout">
+          <div class="th2"><span class="tt">メール本文</span><button class="bcopy" id="mc" onclick="cpTxt('mb','mc')">コピー</button></div>
+          <div class="tbody" id="mb">${m.body||''}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">フィールドセールス力 総合評価</span><span class="badge br">評価完了</span></div>
+      <div class="card-body">
+        <div class="score-big" style="color:${sc(s.total_score)}">${s.total_score}</div>
+        <div class="score-sub">総合スコア / 100</div>
+        <div class="score-grid">
+          <div class="si"><div class="sv" style="color:${sc(s.prep_score)}">${s.prep_score}</div><div class="sl">準備力</div></div>
+          <div class="si"><div class="sv" style="color:${sc(s.hearing_score)}">${s.hearing_score}</div><div class="sl">ヒアリング力</div></div>
+          <div class="si"><div class="sv" style="color:${sc(s.proposal_score)}">${s.proposal_score}</div><div class="sl">提案力</div></div>
+          <div class="si"><div class="sv" style="color:${sc(s.closing_score)}">${s.closing_score}</div><div class="sl">クロージング力</div></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px;">仮説の照合</div>
+        <div style="font-size:11px;color:var(--n400);margin-bottom:2px;">課題仮説</div>
+        <div style="padding:5px 9px;background:var(--n50);border-radius:var(--rads);font-size:12px;margin-bottom:4px;">${hyp}</div>
+        <div class="verdict ${vm[s.issue_verdict]?.[1]||'partial'}" style="margin-bottom:8px;">${vm[s.issue_verdict]?.[0]||'─'} &nbsp;${s.issue_analysis}</div>
+        <div style="font-size:11px;color:var(--n400);margin-bottom:2px;">オープニング仮説</div>
+        <div style="padding:5px 9px;background:var(--n50);border-radius:var(--rads);font-size:12px;margin-bottom:4px;">${op}</div>
+        <div class="verdict ${vm[s.open_verdict]?.[1]||'partial'}" style="margin-bottom:8px;">${vm[s.open_verdict]?.[0]||'─'} &nbsp;${s.open_analysis}</div>
+
+        <div class="divider"></div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px;">今回の商談評価</div>
+        <div class="aib" style="margin-bottom:6px;"><strong>良かった点：</strong><br>${(Array.isArray(s.strengths)?s.strengths:[]).map((k,i)=>`${i+1}. ${k}`).join('<br>')}</div>
+        <div class="aib r" style="margin-bottom:6px;"><strong>改善すべき点：</strong><br>${(Array.isArray(s.improvements)?s.improvements:[]).map((k,i)=>`${i+1}. ${k}`).join('<br>')}</div>
+
+        <div class="divider"></div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px;">次のアクション（議事録より）</div>
+        <div class="aib b" style="margin-bottom:6px;">${(Array.isArray(s.next_actions)?s.next_actions:[]).map((k,i)=>`${i+1}. ${k}`).join('<br>')}</div>
+
+        <div class="divider"></div>
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px;">次回商談へのアドバイス</div>
+        <div class="aib p">${s.advice}</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn b" onclick="go(5)">スコア履歴を見る →</button>
+    </div>`;
+}
+
+/* ══════════════════════════════════
+   STEP 6: スコア履歴
+══════════════════════════════════ */
+function saveScore(){
+  if(!D.score)return;
+  const hist=JSON.parse(localStorage.getItem('rebest_hist')||'[]');
+  hist.unshift({
+    co:D.res?.company_name||D.co||'未入力',
+    date:new Date().toLocaleDateString('ja-JP'),
+    total:D.score.total_score,
+    prep:D.score.prep_score,
+    hearing:D.score.hearing_score,
+    proposal:D.score.proposal_score,
+    closing:D.score.closing_score,
+  });
+  localStorage.setItem('rebest_hist',JSON.stringify(hist.slice(0,50)));
+}
+
+function renderHist(){
+  const hist=JSON.parse(localStorage.getItem('rebest_hist')||'[]');
+  const sc=n=>n>=75?'var(--g)':n>=50?'var(--a)':'var(--r)';
+  if(!hist.length){
+    document.getElementById('hist-area').innerHTML=`<div class="empty">商談後の評価を完了するとここにスコアが蓄積されます</div>`;
+    return;
+  }
+  const avg=Math.round(hist.reduce((s,h)=>s+h.total,0)/hist.length);
+  const best=Math.max(...hist.map(h=>h.total));
+  const trend=hist.length>=2?hist[0].total-hist[1].total:0;
+
+  const summary=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;">
+    <div style="background:#fff;border:1px solid var(--n200);border-radius:var(--rad);padding:12px;text-align:center;"><div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--g);">${avg}</div><div style="font-size:11px;color:var(--n400);">平均スコア</div></div>
+    <div style="background:#fff;border:1px solid var(--n200);border-radius:var(--rad);padding:12px;text-align:center;"><div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--b);">${best}</div><div style="font-size:11px;color:var(--n400);">最高スコア</div></div>
+    <div style="background:#fff;border:1px solid var(--n200);border-radius:var(--rad);padding:12px;text-align:center;"><div style="font-size:22px;font-weight:700;font-family:var(--mono);color:${trend>=0?'var(--g)':'var(--r)'};">${trend>=0?'+':''}${trend}</div><div style="font-size:11px;color:var(--n400);">前回比</div></div>
+  </div>`;
+
+  const list=(Array.isArray(hist)?hist:[]).map((h,i)=>`
+    <div class="hist-item">
+      <div>
+        <div class="hi-co">${h.co}</div>
+        <div class="hi-date">${h.date}</div>
+        <div style="display:flex;gap:6px;margin-top:3px;">
+          <span style="font-size:10px;background:var(--gl);color:var(--gd);padding:1px 6px;border-radius:3px;">準備 ${h.prep}</span>
+          <span style="font-size:10px;background:var(--bl);color:var(--bd);padding:1px 6px;border-radius:3px;">ヒアリング ${h.hearing}</span>
+          <span style="font-size:10px;background:var(--al);color:var(--ad);padding:1px 6px;border-radius:3px;">提案 ${h.proposal}</span>
+          <span style="font-size:10px;background:var(--pl);color:var(--pd);padding:1px 6px;border-radius:3px;">クロージング ${h.closing}</span>
+        </div>
+      </div>
+      <div class="hi-score" style="color:${sc(h.total)}">${h.total}</div>
+    </div>`).join('');
+
+  document.getElementById('hist-area').innerHTML=`
+    ${summary}
+    <div style="font-size:13px;font-weight:500;margin-bottom:.75rem;">商談履歴（${hist.length}件）</div>
+    ${list}
+    <div class="btn-row"><button class="btn" onclick="if(confirm('履歴を全件削除しますか？')){localStorage.removeItem('rebest_hist');renderHist();}">履歴を削除</button></div>`;
+}
+
+/* ─── utils ─── */
+function cpTxt(bodyId,btnId){
+  const t=document.getElementById(bodyId)?.textContent||'';
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.getElementById(btnId);
+    if(b){b.textContent='コピーしました';b.classList.add('cp');setTimeout(()=>{b.textContent='コピー';b.classList.remove('cp');},2000);}
+  });
+}
+</script>
+</body>
+</html>

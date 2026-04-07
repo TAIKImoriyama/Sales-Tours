@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商談カンペ | ReBest</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --g:#1D9E75;--gl:#E1F5EE;--gd:#085041;
+  --a:#EF9F27;--al:#FAEEDA;--ad:#854F0B;
+  --b:#378ADD;--bl:#E6F1FB;--bd:#0C447C;
+  --r:#E24B4A;--rl:#FCEBEB;
+  --p:#7F77DD;--pl:#EEEDFE;--pd:#3C3489;
+  --n50:#F9F8F5;--n100:#F0EFE9;--n200:#E2E0D8;
+  --n400:#9B9890;--n600:#5F5E5A;--n900:#1A1A17;
+  --font:'Noto Sans JP',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:#fff;color:var(--n900);font-size:12px;line-height:1.6;}
+
+/* 印刷ボタン（印刷時は非表示） */
+.print-bar{background:var(--n50);border-bottom:1px solid var(--n200);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;}
+.print-bar-left{display:flex;align-items:center;gap:8px;}
+.logo{background:var(--g);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;}
+.print-title{font-size:13px;font-weight:700;}
+.btn-print{padding:7px 18px;background:var(--g);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;font-family:var(--font);cursor:pointer;}
+.btn-print:hover{background:var(--gd);}
+
+/* A4 wrapper */
+.a4{width:210mm;min-height:297mm;margin:0 auto;padding:10mm 12mm;background:#fff;}
+
+/* header */
+.doc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6mm;padding-bottom:3mm;border-bottom:2px solid var(--g);}
+.dh-left{display:flex;align-items:center;gap:8px;}
+.dh-logo{background:var(--g);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;}
+.dh-title{font-size:16px;font-weight:700;color:var(--n900);}
+.dh-sub{font-size:9px;color:var(--n400);}
+.dh-right{text-align:right;font-size:9px;color:var(--n400);}
+
+/* grid layout */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm;margin-bottom:4mm;}
+.full{margin-bottom:4mm;}
+
+/* section card */
+.sec{border:1px solid var(--n200);border-radius:4px;overflow:hidden;}
+.sec-head{padding:3px 8px;display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:.04em;}
+.sec-head.g{background:var(--g);color:#fff;}
+.sec-head.a{background:var(--a);color:#fff;}
+.sec-head.b{background:var(--b);color:#fff;}
+.sec-head.r{background:var(--r);color:#fff;}
+.sec-head.p{background:var(--p);color:#fff;}
+.sec-head.dark{background:var(--n900);color:#fff;}
+.sec-body{padding:4px 8px;}
+
+/* flow steps */
+.flow{display:flex;align-items:stretch;gap:0;}
+.fstep{flex:1;text-align:center;padding:4px 3px;border-right:1px solid var(--n200);position:relative;}
+.fstep:last-child{border-right:none;}
+.fstep-num{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:700;margin-bottom:2px;}
+.fstep-num.g{background:var(--g);color:#fff;}
+.fstep-num.a{background:var(--a);color:#fff;}
+.fstep-num.b{background:var(--b);color:#fff;}
+.fstep-num.r{background:var(--r);color:#fff;}
+.fstep-name{font-size:9px;font-weight:700;display:block;margin-bottom:1px;}
+.fstep-time{font-size:8px;color:var(--n400);display:block;margin-bottom:2px;}
+.fstep-desc{font-size:8px;color:var(--n600);line-height:1.4;}
+.fstep-tip{font-size:7px;background:var(--al);color:var(--ad);padding:1px 4px;border-radius:2px;margin-top:2px;display:inline-block;}
+
+/* cause→solution table */
+.cs-table{width:100%;border-collapse:collapse;font-size:9px;}
+.cs-table th{padding:3px 6px;text-align:left;font-weight:700;border-bottom:1px solid var(--n200);}
+.cs-table td{padding:3px 6px;border-bottom:1px solid var(--n100);vertical-align:top;line-height:1.4;}
+.cs-table tr:last-child td{border-bottom:none;}
+.cs-table .cause{color:var(--r);font-weight:500;}
+.cs-table .solution{color:var(--n600);}
+.cs-table .sns{color:var(--g);font-weight:500;}
+.badge-s{display:inline-block;font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700;}
+.badge-s.g{background:var(--gl);color:var(--gd);}
+.badge-s.a{background:var(--al);color:var(--ad);}
+.badge-s.r{background:var(--rl);color:var(--r);}
+
+/* question list */
+.q-list{list-style:none;}
+.q-list li{padding:2px 0;font-size:9px;display:flex;gap:4px;border-bottom:1px solid var(--n100);}
+.q-list li:last-child{border-bottom:none;}
+.q-num{color:var(--g);font-weight:700;flex-shrink:0;}
+.q-tag{font-size:7px;padding:1px 4px;border-radius:2px;flex-shrink:0;align-self:flex-start;margin-top:1px;}
+.qt-h{background:var(--rl);color:var(--r);}
+.qt-m{background:var(--al);color:var(--ad);}
+
+/* scoring */
+.score-row{display:flex;gap:3mm;}
+.score-item{flex:1;text-align:center;background:var(--n50);border-radius:3px;padding:3px;}
+.score-val{font-size:16px;font-weight:700;font-family:var(--mono);color:var(--g);}
+.score-lbl{font-size:7px;color:var(--n400);}
+
+/* tips box */
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm;}
+.tip-item{padding:3px 6px;border-radius:3px;font-size:8px;line-height:1.4;}
+.tip-item.g{background:var(--gl);border-left:2px solid var(--g);color:var(--gd);}
+.tip-item.a{background:var(--al);border-left:2px solid var(--a);color:var(--ad);}
+.tip-item.r{background:var(--rl);border-left:2px solid var(--r);color:var(--r);}
+.tip-item.b{background:var(--bl);border-left:2px solid var(--b);color:var(--bd);}
+.tip-item strong{display:block;font-weight:700;margin-bottom:1px;}
+
+/* objection table */
+.obj-table{width:100%;border-collapse:collapse;font-size:8px;}
+.obj-table td{padding:3px 5px;border-bottom:1px solid var(--n100);vertical-align:top;line-height:1.4;}
+.obj-table tr:last-child td{border-bottom:none;}
+.obj-q{color:var(--r);width:38%;}
+.obj-a{color:var(--n600);}
+
+/* SNS ladder */
+.sns-ladder{display:flex;gap:2mm;}
+.sl-step{flex:1;text-align:center;padding:3px;border-radius:3px;font-size:8px;}
+.sl-step.s1{background:#FFF5F5;border:1px solid #F7C1C1;}
+.sl-step.s2{background:#FAEEDA;border:1px solid #FAC775;}
+.sl-step.s3{background:#EAF3DE;border:1px solid #C0DD97;}
+.sl-step.s4{background:#E1F5EE;border:1px solid #9FE1CB;}
+.sl-step-label{font-size:7px;font-weight:700;display:block;margin-bottom:1px;}
+.sl-arrow{display:flex;align-items:center;color:var(--n300);font-size:10px;padding-top:8px;}
+
+/* footer */
+.doc-footer{border-top:1px solid var(--n200);margin-top:4mm;padding-top:2mm;display:flex;justify-content:space-between;font-size:8px;color:var(--n400);}
+
+/* print */
+@media print{
+  .print-bar{display:none;}
+  .a4{padding:8mm 10mm;width:100%;}
+  body{font-size:11px;}
+  @page{size:A4;margin:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <div class="print-bar-left">
+    <span class="logo">ReBest</span>
+    <span class="print-title">商談カンペ（1枚）</span>
+  </div>
+  <button class="btn-print" onclick="window.print()">PDF保存 / 印刷</button>
+</div>
+
+<div class="a4">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="dh-left">
+      <span class="dh-logo">ReBest</span>
+      <div>
+        <div class="dh-title">商談カンペ ─ 完全版</div>
+        <div class="dh-sub">オープニング → ヒアリング → 課題診断 → SNS提案 → クロージング</div>
+      </div>
+    </div>
+    <div class="dh-right">
+      ReBest 採用コンサル<br>
+      <span id="print-date"></span>
+    </div>
+  </div>
+
+  <!-- ROW 1: 商談フロー -->
+  <div class="full">
+    <div class="sec">
+      <div class="sec-head dark">商談の進め方（全体フロー）</div>
+      <div class="sec-body" style="padding:0;">
+        <div class="flow">
+          <div class="fstep" style="background:#F9F8F5;">
+            <span class="fstep-num g">1</span>
+            <span class="fstep-name">オープニング</span>
+            <span class="fstep-time">0〜5分</span>
+            <div class="fstep-desc">①自己紹介（15秒）②場の設定「今日は〇〇の課題を一緒に整理したい」③アジェンダ確認</div>
+            <span class="fstep-tip">事前仮説の一言から入る</span>
+          </div>
+          <div class="fstep" style="background:#FFF;">
+            <span class="fstep-num a">2</span>
+            <span class="fstep-name">現状ヒアリング</span>
+            <span class="fstep-time">5〜15分</span>
+            <div class="fstep-desc">採用の現状・使用媒体・コスト・課題感を聞き出す。YESを積み上げながら進む</div>
+            <span class="fstep-tip">聞き方：「現状〇〇でしょうか？」</span>
+          </div>
+          <div class="fstep" style="background:#F9F8F5;">
+            <span class="fstep-num a">3</span>
+            <span class="fstep-name">課題の深掘り</span>
+            <span class="fstep-time">15〜25分</span>
+            <div class="fstep-desc">課題の根本原因を一緒に特定。「なぜ？」を2〜3回繰り返す。共感しながら言語化</div>
+            <span class="fstep-tip">課題を先方の言葉で言わせる</span>
+          </div>
+          <div class="fstep" style="background:#FFF;">
+            <span class="fstep-num b">4</span>
+            <span class="fstep-name">解決策提示</span>
+            <span class="fstep-time">25〜35分</span>
+            <div class="fstep-desc">課題→大枠の解決策→SNS採用の順で提示。事例・数字で裏付け。「なぜSNSか」を論拠づけ</div>
+            <span class="fstep-tip">押しつけず「いかがですか？」</span>
+          </div>
+          <div class="fstep" style="background:#F9F8F5;">
+            <span class="fstep-num r">5</span>
+            <span class="fstep-name">クロージング</span>
+            <span class="fstep-time">35〜45分</span>
+            <div class="fstep-desc">次のアクションを必ず決める。提案書期日・次回商談日・意思決定者の巻き込み方を確認</div>
+            <span class="fstep-tip">「いつまでに」を必ず決める</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: 課題→解決策→SNS + ヒアリング項目 -->
+  <div class="grid2">
+
+    <!-- 課題→解決策→SNS診断 -->
+    <div class="sec">
+      <div class="sec-head g">採用課題 → 解決策 → SNS採用へのつなぎ方</div>
+      <div class="sec-body" style="padding:4px 0 0;">
+        <table class="cs-table">
+          <tr style="background:var(--n50);">
+            <th style="color:var(--r);">課題</th>
+            <th>大枠の解決策</th>
+            <th style="color:var(--g);">SNS採用だったら？</th>
+          </tr>
+          <tr>
+            <td class="cause">認知不足・応募が来ない</td>
+            <td class="solution">採用広報強化 / 媒体見直し / 露出拡大</td>
+            <td class="sns">発信で認知→興味層を採用ファネルに引き込む <span class="badge-s g">コスト1/4</span></td>
+          </tr>
+          <tr>
+            <td class="cause">求める人材と合わない</td>
+            <td class="solution">ペルソナ設計 / 訴求メッセージ見直し / 媒体変更</td>
+            <td class="sns">WHO×WHATで刺さる発信 → カルチャーフィット率UP <span class="badge-s g">定性訴求</span></td>
+          </tr>
+          <tr>
+            <td class="cause">辞退・内定辞退が多い</td>
+            <td class="solution">採用CX改善 / 動機形成ツール / フォロー体制</td>
+            <td class="sns">SNSで入社前から接点 → 温度感UP・辞退防止 <span class="badge-s a">CX改善</span></td>
+          </tr>
+          <tr>
+            <td class="cause">採用コストが高い</td>
+            <td class="solution">媒体費削減 / チャネル最適化 / リファラル導入</td>
+            <td class="sns">SNS採用で媒体費ゼロに近づける <span class="badge-s g">最大1/4削減</span></td>
+          </tr>
+          <tr>
+            <td class="cause">入社後すぐ辞める</td>
+            <td class="solution">採用ペルソナ見直し / 定着施策 / 評価制度</td>
+            <td class="sns">リアルな職場発信で入社後ギャップを減らす <span class="badge-s a">期待値調整</span></td>
+          </tr>
+          <tr>
+            <td class="cause">戦略・設計がない</td>
+            <td class="solution">採用戦略設計 / プロセス構築 / 全体設計</td>
+            <td class="sns">SNSを起点にした採用戦略全体の再設計を提案 <span class="badge-s g">全体支援</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ヒアリング項目 -->
+    <div style="display:flex;flex-direction:column;gap:3mm;">
+      <div class="sec">
+        <div class="sec-head a">必ず聞くヒアリング項目</div>
+        <div class="sec-body">
+          <ul class="q-list">
+            <li><span class="q-num">Q1</span><span class="q-tag qt-h">必須</span><span>今の採用で一番困っていることは？</span></li>
+            <li><span class="q-num">Q2</span><span class="q-tag qt-h">必須</span><span>採用にかけているコスト・予算は？（月額・年額）</span></li>
+            <li><span class="q-num">Q3</span><span class="q-tag qt-h">必須</span><span>今期中にいつまでに何名採りたいか？</span></li>
+            <li><span class="q-num">Q4</span><span class="q-tag qt-h">必須</span><span>最終的な意思決定者は誰か？</span></li>
+            <li><span class="q-num">Q5</span><span class="q-tag qt-m">推奨</span><span>SNSを採用に使ってみたいと思ったことはあるか？</span></li>
+            <li><span class="q-num">Q6</span><span class="q-tag qt-m">推奨</span><span>今の採用で一番「もったいない」と感じることは？</span></li>
+            <li><span class="q-num">Q7</span><span class="q-tag qt-m">推奨</span><span>採用が成功した時・失敗した時、何が違ったか？</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-head b">採用力の3要素チェック（商談中に確認）</div>
+        <div class="sec-body">
+          <ul class="q-list">
+            <li><span class="q-num">企</span><span>企業力：認知度・規模・商品力はどうか？</span></li>
+            <li><span class="q-num">労</span><span>労働条件：給与・休暇・環境は業界水準か？</span></li>
+            <li><span class="q-num">採</span><span>採用活動：媒体・CX・広報の質はどうか？← ここが改善余地</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: SNS採用への導線 + オブジェクション処理 -->
+  <div class="grid2">
+
+    <!-- SNS採用の論拠づけ -->
+    <div class="sec">
+      <div class="sec-head g">「なぜSNS採用か」論拠づけの流れ</div>
+      <div class="sec-body">
+        <div class="sns-ladder" style="margin-bottom:4px;">
+          <div class="sl-step s1"><span class="sl-step-label">課題確認</span>媒体費・応募質・認知の課題を言語化</div>
+          <div class="sl-arrow">→</div>
+          <div class="sl-step s2"><span class="sl-step-label">解決策提示</span>「いくつか方法があります」と複数提示</div>
+          <div class="sl-arrow">→</div>
+          <div class="sl-step s3"><span class="sl-step-label">SNSの優位性</span>コスト・スピード・ターゲットとの相性を数字で</div>
+          <div class="sl-arrow">→</div>
+          <div class="sl-step s4"><span class="sl-step-label">事例提示</span>「同業で5ヶ月96社・単価1/4の事例があります」</div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-item g"><strong>使える数字</strong>5ヶ月で96社・採用単価最大1/4・面談数最大8倍</div>
+          <div class="tip-item a"><strong>刺さるフレーズ</strong>「お金と時間をメイン事業に投資できる状態に」</div>
+          <div class="tip-item b"><strong>差別化ポイント</strong>SNS+戦略+CX+定着まで一気通貫で支援</div>
+          <div class="tip-item g"><strong>ターゲット訴求</strong>「御社の魅力が本当に伝わる人が集まる採用に」</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- オブジェクション処理 -->
+    <div class="sec">
+      <div class="sec-head r">よくある反論・オブジェクション処理</div>
+      <div class="sec-body" style="padding:4px 0 0;">
+        <table class="obj-table">
+          <tr>
+            <td class="obj-q">「SNSは若い人向けでは？」</td>
+            <td class="obj-a">採用ターゲットによって使うSNSを変えます。LinkedInなら30〜40代も多く利用しています。</td>
+          </tr>
+          <tr>
+            <td class="obj-q">「社内に発信できる人がいない」</td>
+            <td class="obj-a">発信者育成・代行も含めてご支援します。最初は月1〜2投稿から始める企業が多いです。</td>
+          </tr>
+          <tr>
+            <td class="obj-q">「効果が出るまで時間がかかりそう」</td>
+            <td class="obj-a">最初の1〜2ヶ月は仕込み期間ですが、3ヶ月目から問い合わせが増えるケースが多いです。</td>
+          </tr>
+          <tr>
+            <td class="obj-q">「今は予算がない」</td>
+            <td class="obj-a">今かかっている媒体費と比較した場合、多くの企業でコスト削減になっています。</td>
+          </tr>
+          <tr>
+            <td class="obj-q">「他社と比較したい」</td>
+            <td class="obj-a">ぜひ比較してください。比較軸として「戦略設計から定着まで一気通貫か」を確認してください。</td>
+          </tr>
+          <tr>
+            <td class="obj-q">「上の人間に話してみないと」</td>
+            <td class="obj-a">ぜひご一緒に説明させてください。説明資料もご用意できます。いつが良いですか？</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: クロージング + 準備力チェック -->
+  <div class="grid3">
+
+    <div class="sec">
+      <div class="sec-head r">クロージングで必ず確認</div>
+      <div class="sec-body">
+        <ul class="q-list">
+          <li><span class="q-num">①</span><span>今日の話で特に刺さった点は？</span></li>
+          <li><span class="q-num">②</span><span>次のアクションはいつまでに？</span></li>
+          <li><span class="q-num">③</span><span>意思決定者への報告はいつ？</span></li>
+          <li><span class="q-num">④</span><span>提案書が必要か？いつまでに？</span></li>
+          <li><span class="q-num">⑤</span><span>他に検討している会社はあるか？</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head p">ReBestの支援メニュー早見</div>
+      <div class="sec-body">
+        <ul class="q-list">
+          <li><span class="q-num" style="color:var(--p);">A</span><span>SNS活用型採用マーケティング支援</span></li>
+          <li><span class="q-num" style="color:var(--p);">B</span><span>採用戦略・CX・ペルソナ設計</span></li>
+          <li><span class="q-num" style="color:var(--p);">C</span><span>採用代行・面接官トレーニング</span></li>
+          <li><span class="q-num" style="color:var(--p);">D</span><span>給与・評価制度設計</span></li>
+          <li><span class="q-num" style="color:var(--p);">E</span><span>中間管理職研修</span></li>
+        </ul>
+        <div style="margin-top:3px;font-size:8px;color:var(--n400);">目標：メイン事業に投資できる状態へ</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head dark">商談前 自己チェック</div>
+      <div class="sec-body">
+        <ul class="q-list">
+          <li><span class="q-num">□</span><span>会社の事業内容を説明できる</span></li>
+          <li><span class="q-num">□</span><span>採用競合を3社言える</span></li>
+          <li><span class="q-num">□</span><span>求人票・採用ページを確認した</span></li>
+          <li><span class="q-num">□</span><span>SNS状況を確認した</span></li>
+          <li><span class="q-num">□</span><span>課題仮説を1文で言える</span></li>
+          <li><span class="q-num">□</span><span>刺さる一言を用意している</span></li>
+          <li><span class="q-num">□</span><span>決裁者を把握している</span></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <span>ReBest ─ 採用に困らない社会を実現する</span>
+    <span>Re × Best（関わった人のベストを更新し続ける）</span>
+    <span>Philosophy: 顧客の最大のサポーターであり、究極のコーチ</span>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('print-date').textContent = new Date().toLocaleDateString('ja-JP');
+</script>
+</body>
+</html>
